@@ -1,0 +1,100 @@
+# Claves de PRUEBA local en .env (ignorado por Git). Genera el archivo con scripts/compose-up.ps1
+name: limpioya
+
+x-servicio: &servicio
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  sysctls:
+    net.ipv4.ip_unprivileged_port_start: "0"
+  depends_on:
+    db-init:
+      condition: service_completed_successfully
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/health/ready"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+x-db: &db-env
+  PORT: "80"
+  DB_HOST: db
+  DB_NAME: limpioya
+
+services:
+  db:
+    restart: unless-stopped
+    image: public.ecr.aws/docker/library/postgres:17-alpine
+    environment:
+      POSTGRES_USER: admin_limpioya
+      POSTGRES_PASSWORD: ${DB_MASTER_PASSWORD:?ejecuta scripts/compose-up.ps1}
+      POSTGRES_DB: limpioya
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "admin_limpioya", "-d", "limpioya"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db-init:
+    image: public.ecr.aws/docker/library/postgres:17-alpine
+    command: ["sh", "/sql/init.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: admin_limpioya
+      PGPASSWORD: ${DB_MASTER_PASSWORD}
+      PGDATABASE: limpioya
+      CATALOGO_DB_PASSWORD: ${CATALOGO_DB_PASSWORD}
+      CLIENTES_DB_PASSWORD: ${CLIENTES_DB_PASSWORD}
+      PEDIDOS_DB_PASSWORD: ${PEDIDOS_DB_PASSWORD}
+    volumes:
+      - ./k8s/base/sql:/sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  catalogo:
+    <<: *servicio
+    build: ./services/catalogo
+    image: limpioya/catalogo:v1.0.0
+    environment:
+      <<: *db-env
+      DB_USER: catalogo_user
+      DB_PASSWORD: ${CATALOGO_DB_PASSWORD}
+
+  clientes:
+    <<: *servicio
+    build: ./services/clientes
+    image: limpioya/clientes:v1.0.0
+    environment:
+      <<: *db-env
+      DB_USER: clientes_user
+      DB_PASSWORD: ${CLIENTES_DB_PASSWORD}
+
+  pedidos:
+    <<: *servicio
+    build: ./services/pedidos
+    image: limpioya/pedidos:v1.0.0
+    environment:
+      <<: *db-env
+      DB_USER: pedidos_user
+      DB_PASSWORD: ${PEDIDOS_DB_PASSWORD}
+      CLIENTES_URL: http://clientes
+      CATALOGO_URL: http://catalogo
+
+  frontend:
+    restart: unless-stopped
+    build: ./frontend
+    image: limpioya/frontend:v1.0.0
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./frontend/api-compose.conf:/etc/nginx/api.d/api.conf:ro
+    depends_on:
+      catalogo: { condition: service_healthy }
+      clientes: { condition: service_healthy }
+      pedidos: { condition: service_healthy }
+
+volumes:
+  datos:

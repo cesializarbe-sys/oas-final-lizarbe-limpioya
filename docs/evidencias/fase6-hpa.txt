@@ -1,0 +1,71 @@
+$ kubectl get hpa pedidos -n limpioya  (cada 15 s durante la prueba)
+20:47:49 [carga] pedidos   Deployment/pedidos   cpu: <unknown>/60%   2     6     2     50s
+20:48:04 [carga] pedidos   Deployment/pedidos   cpu: <unknown>/60%   2     6     2     65s
+20:48:20 [carga] pedidos   Deployment/pedidos   cpu: 311%/60%   2     6     2     80s
+20:48:35 [carga] pedidos   Deployment/pedidos   cpu: 429%/60%   2     6     6     96s
+20:48:51 [carga] pedidos   Deployment/pedidos   cpu: 530%/60%   2     6     6     112s
+20:49:07 [carga] pedidos   Deployment/pedidos   cpu: 509%/60%   2     6     6     2m8s
+20:49:22 [carga] pedidos   Deployment/pedidos   cpu: 519%/60%   2     6     6     2m23s
+20:49:38 [carga] pedidos   Deployment/pedidos   cpu: 528%/60%   2     6     6     2m39s
+20:49:53 [carga] pedidos   Deployment/pedidos   cpu: 514%/60%   2     6     6     2m54s
+20:50:09 [carga] pedidos   Deployment/pedidos   cpu: 543%/60%   2     6     6     3m10s
+20:50:25 [carga] pedidos   Deployment/pedidos   cpu: 549%/60%   2     6     6     3m26s
+20:50:40 [carga] pedidos   Deployment/pedidos   cpu: 555%/60%   2     6     6     3m41s
+20:50:56 [carga] pedidos   Deployment/pedidos   cpu: 547%/60%   2     6     6     3m57s
+20:51:12 [carga] pedidos   Deployment/pedidos   cpu: 544%/60%   2     6     6     4m13s
+20:51:27 [carga] pedidos   Deployment/pedidos   cpu: 550%/60%   2     6     6     4m28s
+20:51:43 [carga] pedidos   Deployment/pedidos   cpu: 550%/60%   2     6     6     4m44s
+20:51:58 [sin-carga] pedidos   Deployment/pedidos   cpu: 548%/60%   2     6     6     4m59s
+20:52:14 [sin-carga] pedidos   Deployment/pedidos   cpu: 356%/60%   2     6     6     5m15s
+20:52:29 [sin-carga] pedidos   Deployment/pedidos   cpu: 21%/60%   2     6     6     5m30s
+20:52:44 [sin-carga] pedidos   Deployment/pedidos   cpu: 8%/60%   2     6     6     5m45s
+20:52:59 [sin-carga] pedidos   Deployment/pedidos   cpu: 2%/60%   2     6     6     6m
+20:53:15 [sin-carga] pedidos   Deployment/pedidos   cpu: 2%/60%   2     6     6     6m16s
+20:53:30 [sin-carga] pedidos   Deployment/pedidos   cpu: 2%/60%   2     6     6     6m31s
+20:53:45 [sin-carga] pedidos   Deployment/pedidos   cpu: 2%/60%   2     6     4     6m46s
+20:54:01 [sin-carga] pedidos   Deployment/pedidos   cpu: 2%/60%   2     6     4     7m2s
+20:54:16 [sin-carga] pedidos   Deployment/pedidos   cpu: 2%/60%   2     6     4     7m17s
+20:54:31 [sin-carga] pedidos   Deployment/pedidos   cpu: 2%/60%   2     6     4     7m32s
+20:54:47 [sin-carga] pedidos   Deployment/pedidos   cpu: 3%/60%   2     6     2     7m48s
+
+$ kubectl describe hpa pedidos
+Name:                                                  pedidos
+Namespace:                                             limpioya
+Labels:                                                <none>
+Annotations:                                           <none>
+CreationTimestamp:                                     Fri, 04 Dec 2026 20:46:59 -0500
+Reference:                                             Deployment/pedidos
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  3% (1m) / 60%
+Min replicas:                                          2
+Max replicas:                                          6
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods     Value: 4    Period: 15 seconds
+      - Type: Percent  Value: 100  Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 90 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 2  Period: 60 seconds
+Deployment pods:    2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+  ScaledToZero    False   NotScaledToZero   the HPA controller did not scale the workload to zero
+Events:
+  Type     Reason                        Age                    From                       Message
+  ----     ------                        ----                   ----                       -------
+  Warning  FailedGetResourceMetric       7m33s (x2 over 7m48s)  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  7m33s (x2 over 7m48s)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       6m48s (x3 over 7m18s)  horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  6m48s (x3 over 7m18s)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             6m33s                  horizontal-pod-autoscaler  New size: 6; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             77s                    horizontal-pod-autoscaler  New size: 4; reason: All metrics below target
+  Normal   SuccessfulRescale             17s                    horizontal-pod-autoscaler  New size: 2; reason: All metrics below target

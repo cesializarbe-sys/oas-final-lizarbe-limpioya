@@ -1,0 +1,9 @@
+output "cluster_name" { value = module.eks.cluster_name }
+output "vpc_id" { value = module.vpc.vpc_id }
+output "ecr_registry" { value = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com" }
+output "rds_host" { value = aws_db_instance.main.address }
+output "rds_secret_arn" { value = aws_db_instance.main.master_user_secret[0].secret_arn }
+output "frontend_bucket" { value = aws_s3_bucket.frontend.bucket }
+output "cloudfront_domain" { value = aws_cloudfront_distribution.main.domain_name }
+output "cloudfront_distribution_id" { value = aws_cloudfront_distribution.main.id }
+output "github_actions_role_arn" { value = aws_iam_role.github_actions.arn }

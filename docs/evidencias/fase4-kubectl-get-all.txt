@@ -1,0 +1,58 @@
+$ kubectl get nodes
+NAME                     STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                             CONTAINER-RUNTIME
+limpioya-control-plane   Ready    control-plane   3m52s   v1.37.0   172.21.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+
+$ kubectl get all -n limpioya
+NAME                            READY   STATUS      RESTARTS   AGE
+pod/catalogo-7c598cbd44-h6bnn   1/1     Running     0          42s
+pod/catalogo-7c598cbd44-zfnhq   1/1     Running     0          42s
+pod/clientes-5f8577f44c-j89hd   1/1     Running     0          42s
+pod/clientes-5f8577f44c-vb8zf   1/1     Running     0          42s
+pod/db-0                        1/1     Running     0          42s
+pod/db-init-crnlt               0/1     Completed   0          42s
+pod/frontend-69fbd67cfb-f6glr   1/1     Running     0          42s
+pod/pedidos-75c6954577-bn8qx    1/1     Running     0          42s
+pod/pedidos-75c6954577-pwh56    1/1     Running     0          42s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/catalogo   ClusterIP   10.96.254.110   <none>        80/TCP     42s
+service/clientes   ClusterIP   10.96.164.192   <none>        80/TCP     42s
+service/db         ClusterIP   None            <none>        5432/TCP   42s
+service/frontend   ClusterIP   10.96.160.32    <none>        80/TCP     42s
+service/pedidos    ClusterIP   10.96.154.113   <none>        80/TCP     42s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/catalogo   2/2     2            2           42s
+deployment.apps/clientes   2/2     2            2           42s
+deployment.apps/frontend   1/1     1            1           42s
+deployment.apps/pedidos    2/2     2            2           42s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/catalogo-7c598cbd44   2         2         2       42s
+replicaset.apps/clientes-5f8577f44c   2         2         2       42s
+replicaset.apps/frontend-69fbd67cfb   1         1         1       42s
+replicaset.apps/pedidos-75c6954577    2         2         2       42s
+
+NAME                  READY   AGE
+statefulset.apps/db   1/1     42s
+
+NAME                                          REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/pedidos   Deployment/pedidos   cpu: <unknown>/60%   2         6         2          42s
+
+NAME                STATUS     COMPLETIONS   DURATION   AGE
+job.batch/db-init   Complete   1/1           32s        42s
+
+$ kubectl get configmap,secret,pvc -n limpioya
+NAME                             DATA   AGE
+configmap/db-config-b2kb4hcgh9   4      42s
+configmap/db-sql-5b665kd7fh      2      42s
+configmap/kube-root-ca.crt       1      45s
+
+NAME                 TYPE     DATA   AGE
+secret/catalogo-db   Opaque   2      44s
+secret/clientes-db   Opaque   2      43s
+secret/db-master     Opaque   2      44s
+secret/pedidos-db    Opaque   2      43s
+
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-db-0   Bound    pvc-d3844379-ed77-45e6-91fd-fc3d69794f85   2Gi        RWO            standard       <unset>                 42s

@@ -1,0 +1,4 @@
+catalogo uid=1000
+clientes uid=1000
+pedidos uid=1000
+frontend uid=101

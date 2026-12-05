@@ -1,0 +1,5 @@
+ pedidos_ve_clientes | pedidos_ve_pedidos 
+---------------------+--------------------
+ f                   | t
+(1 row)
+

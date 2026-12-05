@@ -1,0 +1,25 @@
+CU1 Registrar cliente (clientes)
+  OK    POST /api/clientes -> 201
+        {"id":1,"nombre":"Rosa Quispe","telefono":"987654321","direccion":"Jr. Union 245, Canete"}
+CU2 Publicar y consultar servicios (catalogo)
+  OK    POST /api/catalogo/servicios -> 201
+        {"id":42,"nombre":"Zapatillas 870415556","unidad":"prenda","precio":15}
+  OK    GET /api/catalogo/servicios -> 200
+        {"servicios":[{"id":1,"nombre":"Lavado y secado","unidad":"kg","precio":6.5},{"id":2,"nombre":"Lavado y planchado","unidad":"kg","precio":9},{"id":3,"nombre":"Edredon","unidad":"prenda","precio":22},{"id":4,"nombre":"Terno al seco
+CU3 Pedir recojo (pedidos llama a clientes y catalogo)
+  OK    POST /api/pedidos -> 201
+        {"id":1,"cliente_id":1,"cliente_nombre":"Rosa Quispe","direccion":"Jr. Union 245, Canete","servicio_id":1,"servicio_nombre":"Lavado y secado","cantidad":4,"total":26,"estado":"recibido","creado_en":"2026-12-05T01:41:38.904Z"}
+CU4 Avanzar el estado del pedido (pedidos)
+  OK    PATCH /api/pedidos/1/estado -> 200
+        {"id":1,"cliente_id":1,"cliente_nombre":"Rosa Quispe","direccion":"Jr. Union 245, Canete","servicio_id":1,"servicio_nombre":"Lavado y secado","cantidad":4,"total":26,"estado":"recogido","creado_en":"2026-12-05T01:41:38.904Z"}
+  OK    PATCH /api/pedidos/1/estado -> 409
+        {"error":"No se puede pasar de recogido a entregado"}
+CU5 Consultar seguimiento (pedidos)
+  OK    GET /api/pedidos/1 -> 200
+        {"id":1,"cliente_id":1,"cliente_nombre":"Rosa Quispe","direccion":"Jr. Union 245, Canete","servicio_id":1,"servicio_nombre":"Lavado y secado","cantidad":4,"total":26,"estado":"recogido","creado_en":"2026-12-05T01:41:38.904Z"}
+Validaciones
+  OK    POST /api/pedidos -> 422
+        {"error":"El cliente no existe"}
+  OK    POST /api/clientes -> 400
+        {"error":"nombre es obligatorio (maximo 120 caracteres)"}
+RESULTADO: todos los casos de uso correctos

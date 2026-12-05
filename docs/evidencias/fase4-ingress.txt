@@ -1,0 +1,17 @@
+$ kubectl describe ingress -n limpioya
+Name:             limpioya
+Labels:           <none>
+Namespace:        limpioya
+Address:          
+Ingress Class:    traefik
+Default backend:  <default>
+Rules:
+  Host        Path  Backends
+  ----        ----  --------
+  *           
+              /api/catalogo   catalogo:http (10.244.0.7:3000,10.244.0.8:3000)
+              /api/clientes   clientes:http (10.244.0.9:3000,10.244.0.10:3000)
+              /api/pedidos    pedidos:http (10.244.0.13:3000,10.244.0.12:3000)
+              /               frontend:http (10.244.0.11:8080)
+Annotations:  <none>
+Events:       <none>

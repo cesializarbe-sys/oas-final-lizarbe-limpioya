@@ -1,0 +1,45 @@
+# Crea esquemas, usuarios y tablas. Es idempotente.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-init
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: psql
+          image: public.ecr.aws/docker/library/postgres:17-alpine
+          command: ["sh", "/sql/init.sh"]
+          envFrom:
+            - secretRef: {name: db-master}
+          env:
+            - name: PGHOST
+              valueFrom: {configMapKeyRef: {name: db-config, key: DB_HOST}}
+            - name: PGSSLMODE
+              valueFrom: {configMapKeyRef: {name: db-config, key: PGSSLMODE, optional: true}}
+            - name: PGDATABASE
+              valueFrom: {configMapKeyRef: {name: db-config, key: DB_NAME}}
+            - name: CATALOGO_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: catalogo-db, key: DB_PASSWORD}}
+            - name: CLIENTES_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: clientes-db, key: DB_PASSWORD}}
+            - name: PEDIDOS_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: pedidos-db, key: DB_PASSWORD}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          volumeMounts:
+            - {name: sql, mountPath: /sql, readOnly: true}
+      volumes:
+        - name: sql
+          configMap: {name: db-sql}

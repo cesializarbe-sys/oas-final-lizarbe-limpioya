@@ -1,0 +1,21 @@
+$ kubectl set image deployment/pedidos pedidos=limpioya/pedidos:v1.1.0
+deployment.apps/pedidos image updated
+Waiting for deployment "pedidos" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "pedidos" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "pedidos" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "pedidos" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "pedidos" rollout to finish: 1 old replicas are pending termination...
+deployment "pedidos" successfully rolled out
+
+RESUMEN del bucle: 90 peticiones, 0 con error
+
+Primeras:
+20:55:25 HTTP 200 "version":"v1.0.0"
+20:55:26 HTTP 200 "version":"v1.0.0"
+20:55:27 HTTP 200 "version":"v1.0.0"
+20:55:28 HTTP 200 "version":"v1.0.0"
+Ultimas:
+20:56:50 HTTP 200 "version":"v1.1.0"
+20:56:51 HTTP 200 "version":"v1.1.0"
+20:56:52 HTTP 200 "version":"v1.1.0"
+20:56:53 HTTP 200 "version":"v1.1.0"

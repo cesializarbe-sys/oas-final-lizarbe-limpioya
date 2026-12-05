@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: limpioya
+resources:
+  - ../../base
+  - secrets.yaml
+  - ingress.yaml
+# scripts/aws-up.sh reemplaza ECR_REGISTRY, RDS_HOST, RDS_SECRET_NAME y CLOUDFRONT_PREFIX_LIST
+configMapGenerator:
+  - name: db-config
+    literals:
+      - DB_HOST=RDS_HOST
+      - DB_PORT=5432
+      - DB_NAME=limpioya
+      - DB_SSL=true
+      - PGSSLMODE=require
+images:
+  - {name: limpioya/catalogo, newName: ECR_REGISTRY/limpioya/catalogo, newTag: v1.0.0}
+  - {name: limpioya/clientes, newName: ECR_REGISTRY/limpioya/clientes, newTag: v1.0.0}
+  - {name: limpioya/pedidos, newName: ECR_REGISTRY/limpioya/pedidos, newTag: v1.0.0}

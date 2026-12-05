@@ -1,0 +1,70 @@
+name: CI/CD LimpioYa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limpioya
+  cancel-in-progress: false
+
+jobs:
+  # Construye las imagenes, las despliega en un cluster kind temporal y prueba los casos de uso
+  desplegar-en-kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalar kind
+        uses: helm/kind-action@v1
+        with:
+          install_only: true
+
+      - name: Construir y desplegar
+        run: bash scripts/kind-up.sh
+
+      - name: Probar los casos de uso
+        run: |
+          for i in $(seq 1 30); do curl -sf http://localhost:8088/api/pedidos >/dev/null && break; sleep 3; done
+          bash tests/casos-de-uso.sh http://localhost:8088
+
+      - name: Estado del cluster
+        if: always()
+        run: kubectl get all,ingress,hpa -n limpioya -o wide
+
+  # Solo se ejecuta si existe la variable AWS_ROLE_ARN (no configurada en esta entrega)
+  desplegar-en-aws:
+    needs: desplegar-en-kind
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      matrix:
+        servicio: [catalogo, clientes, pedidos]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Publicar y actualizar el Deployment
+        env:
+          SERVICIO: ${{ matrix.servicio }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          VERSION=$(tr -d '[:space:]' < "services/$SERVICIO/VERSION")
+          IMAGE="$REGISTRY/limpioya/$SERVICIO:$VERSION-${GITHUB_SHA::7}"
+          docker build --provenance=false --build-arg APP_VERSION="$VERSION" -t "$IMAGE" "services/$SERVICIO"
+          docker push "$IMAGE"
+          aws eks update-kubeconfig --region us-east-1 --name limpioya-eks
+          kubectl set image "deployment/$SERVICIO" "$SERVICIO=$IMAGE" -n limpioya
+          kubectl rollout status "deployment/$SERVICIO" -n limpioya --timeout=5m

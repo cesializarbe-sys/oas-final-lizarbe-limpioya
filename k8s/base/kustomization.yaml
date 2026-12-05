@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: limpioya
+resources:
+  - namespace.yaml
+  - catalogo.yaml
+  - clientes.yaml
+  - pedidos.yaml
+  - db-init.yaml
+configMapGenerator:
+  - name: db-sql
+    files:
+      - sql/init.sql
+      - sql/init.sh

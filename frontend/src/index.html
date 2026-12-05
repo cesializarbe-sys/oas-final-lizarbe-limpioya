@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LimpioYa</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>LimpioYa</h1>
+    <p id="info">Lavandería a domicilio</p>
+  </header>
+  <p id="mensaje" role="status"></p>
+  <main>
+    <section>
+      <h2>1. Registrar cliente</h2>
+      <form id="form-cliente">
+        <input name="nombre" placeholder="Nombre" required maxlength="120">
+        <input name="telefono" placeholder="Teléfono" required maxlength="15">
+        <input name="direccion" placeholder="Dirección de recojo" required maxlength="200">
+        <button>Registrar</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>2. Servicios y precios</h2>
+      <table><thead><tr><th>Servicio</th><th>Unidad</th><th>Precio</th></tr></thead><tbody id="servicios"></tbody></table>
+      <form id="form-servicio">
+        <input name="nombre" placeholder="Nuevo servicio" required maxlength="120">
+        <select name="unidad"><option value="kg">kg</option><option value="prenda">prenda</option></select>
+        <input name="precio" type="number" min="0.1" step="0.1" placeholder="Precio S/" required>
+        <button>Agregar</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>3. Pedir recojo</h2>
+      <form id="form-pedido">
+        <select name="cliente_id" id="sel-cliente" required></select>
+        <select name="servicio_id" id="sel-servicio" required></select>
+        <input name="cantidad" type="number" min="0.5" step="0.5" placeholder="Cantidad" required>
+        <button>Crear pedido</button>
+      </form>
+    </section>
+
+    <section class="ancho">
+      <h2>4 y 5. Seguimiento de pedidos</h2>
+      <table>
+        <thead><tr><th>#</th><th>Cliente</th><th>Servicio</th><th>Cant.</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="pedidos"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

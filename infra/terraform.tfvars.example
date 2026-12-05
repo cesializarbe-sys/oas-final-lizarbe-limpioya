@@ -1,0 +1,3 @@
+# Copiar como terraform.tfvars (ignorado por Git)
+alert_email     = "correo@ejemplo.com"
+github_subjects = ["repo:OWNER@OWNER_ID/oas-final-lizarbe@REPO_ID:ref:refs/heads/main"]

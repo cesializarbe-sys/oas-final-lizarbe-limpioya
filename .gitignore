@@ -1,0 +1,16 @@
+.env
+.env.*
+*.pem
+*.key
+kubeconfig*
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+backend.hcl
+!*.example
+node_modules/
+docs/_informe.html
+AVANCE.md
+correo-docente.txt

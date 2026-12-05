@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: limpioya
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/load-balancer-name: limpioya-alb
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    alb.ingress.kubernetes.io/healthcheck-path: /health/ready
+    # Solo CloudFront puede entrar al ALB
+    alb.ingress.kubernetes.io/security-group-prefix-lists: CLOUDFRONT_PREFIX_LIST
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /api/catalogo
+            pathType: Prefix
+            backend: {service: {name: catalogo, port: {name: http}}}
+          - path: /api/clientes
+            pathType: Prefix
+            backend: {service: {name: clientes, port: {name: http}}}
+          - path: /api/pedidos
+            pathType: Prefix
+            backend: {service: {name: pedidos, port: {name: http}}}

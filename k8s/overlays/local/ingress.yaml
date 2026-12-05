@@ -1,0 +1,22 @@
+# Traefik hace en local el papel del ALB
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: limpioya
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /api/catalogo
+            pathType: Prefix
+            backend: {service: {name: catalogo, port: {name: http}}}
+          - path: /api/clientes
+            pathType: Prefix
+            backend: {service: {name: clientes, port: {name: http}}}
+          - path: /api/pedidos
+            pathType: Prefix
+            backend: {service: {name: pedidos, port: {name: http}}}
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: frontend, port: {name: http}}}
