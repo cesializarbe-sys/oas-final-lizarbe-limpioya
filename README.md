@@ -5,7 +5,7 @@ Tres microservicios (`catalogo`, `clientes`, `pedidos`) con PostgreSQL y un fron
 > **Alcance:** la solución se ejecutó **en local** (Docker Compose y Kubernetes en kind). No se desplegó en AWS por no contar con una cuenta del plan gratuito. El Terraform y los manifiestos de EKS están escritos; Terraform solo se **validó** (`terraform validate`), nunca se aplicó.
 
 **Informe:** [docs/informe.pdf](docs/informe.pdf)
-**Video:** _pendiente_
+**Video:** https://youtu.be/CoG455wN1LU
 
 ![Arquitectura propuesta](docs/arquitectura.png)
 

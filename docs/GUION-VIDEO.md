@@ -8,7 +8,7 @@ bash scripts/kind-up.sh      # deja pedidos en v1.0.0
 Abre: http://localhost:8088, `docs/arquitectura.png`, `docs/arquitectura-local.png`, GitHub Actions y dos terminales (A y B).
 
 ## 0:00 Presentación
-"Soy Cesia Belén Lizarbe Mesajil, código [código]. Mi negocio es LimpioYa, una lavandería a domicilio. No tengo cuenta AWS disponible, así que demuestro todo en local; el código de AWS está en el repositorio pero no lo ejecuté."
+"Soy Cesia Belén Lizarbe Mesajil. Mi negocio es LimpioYa, una lavandería a domicilio. No tengo cuenta AWS disponible, así que demuestro todo en local; el código de AWS está en el repositorio pero no lo ejecuté."
 
 ## 0:30 Diagramas
 Explica el diseño en AWS (CloudFront, S3, ALB, EKS, RDS, Secrets Manager, GitHub Actions, CloudWatch, SNS) y qué reemplaza cada pieza en local.

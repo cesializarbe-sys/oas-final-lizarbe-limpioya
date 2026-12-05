@@ -3,9 +3,8 @@
 ## LimpioYa, lavandería a domicilio
 
 **Estudiante:** Cesia Belén Lizarbe Mesajil
-**Código:** [COMPLETAR]
 **Curso:** OAS – Orquestadores y Automatización de Software
-**Repositorio:** https://github.com/cesializarbe-sys/oas-final-lizarbe-limpioya · **Video:** [COMPLETAR]
+**Repositorio:** https://github.com/cesializarbe-sys/oas-final-lizarbe-limpioya · **Video:** https://youtu.be/CoG455wN1LU
 
 > **Alcance real de esta entrega.** No dispongo de una cuenta AWS del plan gratuito, así que **nada se desplegó en AWS**. La solución se ejecutó en local con Docker Compose y Kubernetes (kind). El código de AWS está escrito; Terraform pasó `terraform validate`, sin `plan` ni `apply`.
 
