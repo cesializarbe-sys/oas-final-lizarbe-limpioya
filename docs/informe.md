@@ -213,7 +213,7 @@ RESULTADO: todos los casos de uso correctos
 ### Fase 5 · CI/CD
 `.github/workflows/ci-cd.yml` construye las imágenes, las despliega en un clúster kind temporal de GitHub y prueba los casos de uso. El trabajo que publica en ECR y despliega en EKS está escrito, pero no se ejecuta sin AWS.
 
-Ejecución exitosa (https://github.com/cesializarbe-sys/oas-final-lizarbe-limpioya/actions/runs/47466271888): `desplegar-en-kind` correcto y `desplegar-en-aws` omitido.
+Ejecución exitosa (https://github.com/cesializarbe-sys/oas-final-lizarbe-limpioya/actions/runs/47466773378): `desplegar-en-kind` correcto y `desplegar-en-aws` omitido.
 
 ![](evidencias/fase5-actions.png)
 
